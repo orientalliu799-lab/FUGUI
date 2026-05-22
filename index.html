@@ -1,0 +1,1911 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>扶归灵签</title>
+  <style>
+    :root {
+      --ink: #3d2b1f;
+      --ink-soft: rgba(61, 43, 31, .72);
+      --paper: #ead8b8;
+      --shadow: rgba(46, 29, 15, .28);
+      --card-width: min(94vw, 500px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--ink);
+      font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+      background: #dfcaa8;
+    }
+
+    body {
+      min-height: 100svh;
+      overflow-x: hidden;
+      background-image: url("assets/background-parchment.png");
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+    }
+
+    .app {
+      width: 100%;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
+      position: relative;
+      isolation: isolate;
+    }
+
+    .app::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 10%, rgba(255,255,255,.18), transparent 30%),
+        linear-gradient(to bottom, rgba(64,39,16,.05), transparent 24%, rgba(58,34,15,.08));
+      z-index: -1;
+    }
+
+    .brand {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      margin-top: clamp(4px, 1.2svh, 14px);
+      margin-bottom: clamp(12px, 2svh, 18px);
+      user-select: none;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(28px, 7.6vw, 38px);
+      letter-spacing: .12em;
+      font-weight: 600;
+      line-height: 1.05;
+      text-shadow: 0 2px 1px rgba(255,255,255,.35), 0 8px 20px rgba(87,53,20,.14);
+    }
+
+    .brand .seal {
+      display: inline-block;
+      margin-left: .22em;
+      font-size: .36em;
+      line-height: 1;
+      padding: .18em .14em;
+      color: #8b3e24;
+      border: 1px solid rgba(139,62,36,.65);
+      border-radius: 2px;
+      vertical-align: 26%;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      font-size: 10px;
+      letter-spacing: .28em;
+      color: rgba(72, 47, 29, .55);
+      text-transform: uppercase;
+    }
+
+    .altar {
+      width: min(92vw, 360px);
+      height: clamp(300px, 42svh, 340px);
+      --tube-width: clamp(104px, 32%, 118px);
+      --sticks-width: clamp(104px, 31%, 116px);
+      position: relative;
+      margin-top: clamp(2px, .6svh, 8px);
+      transform-origin: 50% 78%;
+      z-index: 2;
+      will-change: transform;
+    }
+
+    .altar img {
+      display: block;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .altar .tube-shell,
+    .altar .tube-front-mask,
+    .altar .sticks-layer {
+      position: absolute;
+      left: 50%;
+      height: auto;
+      will-change: transform;
+    }
+
+    .altar .sticks-layer {
+      bottom: 20%;
+      width: var(--sticks-width);
+      z-index: 3;
+      transform-origin: 50% 92%;
+    }
+
+    .altar .sticks-layer.left { transform: translateX(-50.8%) rotate(-2deg); }
+    .altar .sticks-layer.center { transform: translateX(-50%) rotate(.2deg); z-index: 2; }
+    .altar .sticks-layer.right { transform: translateX(-49.2%) rotate(2deg); }
+
+    .altar .tube-shell {
+      bottom: 0;
+      width: var(--tube-width);
+      z-index: 1;
+      transform: translateX(-50%);
+      transform-origin: 50% 90%;
+    }
+
+    .altar .tube-front-mask {
+      bottom: 0;
+      width: var(--tube-width);
+      z-index: 4;
+      transform: translateX(-50%);
+      transform-origin: 50% 90%;
+      filter: drop-shadow(0 14px 15px rgba(46, 29, 14, .24));
+    }
+
+    .altar.shuffle-shake,
+    .altar.draw-shake {
+      animation: altarShake 1s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .altar.shuffle-shake .sticks-layer.left,
+    .altar.draw-shake .sticks-layer.left {
+      animation: sticksLeftShake 1s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .altar.shuffle-shake .sticks-layer.center,
+    .altar.draw-shake .sticks-layer.center {
+      animation: sticksCenterShake 1s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .altar.shuffle-shake .sticks-layer.right,
+    .altar.draw-shake .sticks-layer.right {
+      animation: sticksRightShake 1s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    .altar.draw-shake,
+    .altar.draw-shake .sticks-layer.left,
+    .altar.draw-shake .sticks-layer.center,
+    .altar.draw-shake .sticks-layer.right { animation-duration: 1.85s; }
+
+    @keyframes altarShake {
+      0% { transform: translateX(0) rotate(0deg) translateY(0); }
+      9% { transform: translateX(-5px) rotate(-3deg) translateY(2px); }
+      19% { transform: translateX(5px) rotate(3deg) translateY(-1px); }
+      29% { transform: translateX(-5px) rotate(-3.5deg) translateY(2px); }
+      41% { transform: translateX(4px) rotate(3deg) translateY(-1px); }
+      54% { transform: translateX(-3px) rotate(-2deg) translateY(1px); }
+      68% { transform: translateX(2px) rotate(1.2deg) translateY(0); }
+      82% { transform: translateX(-1px) rotate(-.6deg); }
+      100% { transform: translateX(0) rotate(0deg); }
+    }
+
+    @keyframes sticksLeftShake {
+      0% { transform: translateX(-50.8%) rotate(-2deg) translateY(0); }
+      9% { transform: translateX(-51.8%) rotate(-3.2deg) translateY(-2px); }
+      19% { transform: translateX(-50%) rotate(-.8deg) translateY(1px); }
+      29% { transform: translateX(-51.7%) rotate(-3.4deg) translateY(-2px); }
+      41% { transform: translateX(-50.2%) rotate(-.9deg) translateY(1px); }
+      54% { transform: translateX(-51.3%) rotate(-2.7deg) translateY(-1px); }
+      68% { transform: translateX(-50.5%) rotate(-1.6deg) translateY(0); }
+      82% { transform: translateX(-50.9%) rotate(-2.1deg); }
+      100% { transform: translateX(-50.8%) rotate(-2deg); }
+    }
+
+    @keyframes sticksCenterShake {
+      0% { transform: translateX(-50%) rotate(.2deg) translateY(0); }
+      9% { transform: translateX(-50.8%) rotate(-1deg) translateY(-2px); }
+      19% { transform: translateX(-49.3%) rotate(1.4deg) translateY(1px); }
+      29% { transform: translateX(-50.9%) rotate(-1.2deg) translateY(-2px); }
+      41% { transform: translateX(-49.4%) rotate(1.2deg) translateY(1px); }
+      54% { transform: translateX(-50.6%) rotate(-.6deg) translateY(-1px); }
+      68% { transform: translateX(-49.7%) rotate(.7deg) translateY(0); }
+      82% { transform: translateX(-50.2%) rotate(.1deg); }
+      100% { transform: translateX(-50%) rotate(.2deg); }
+    }
+
+    @keyframes sticksRightShake {
+      0% { transform: translateX(-49.2%) rotate(2deg) translateY(0); }
+      9% { transform: translateX(-50%) rotate(.8deg) translateY(-2px); }
+      19% { transform: translateX(-48.2%) rotate(3.2deg) translateY(1px); }
+      29% { transform: translateX(-50.1%) rotate(.6deg) translateY(-2px); }
+      41% { transform: translateX(-48.4%) rotate(3deg) translateY(1px); }
+      54% { transform: translateX(-49.7%) rotate(1.3deg) translateY(-1px); }
+      68% { transform: translateX(-48.8%) rotate(2.4deg); }
+      82% { transform: translateX(-49.3%) rotate(1.9deg); }
+      100% { transform: translateX(-49.2%) rotate(2deg); }
+    }
+
+    .controls {
+      width: min(92vw, 520px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 1.5svh, 16px);
+      margin-top: clamp(4px, 1.2svh, 14px);
+      z-index: 5;
+    }
+
+    .app.result-open .brand {
+      margin-top: 0;
+    }
+
+    .app.result-open .brand h1 {
+      font-size: clamp(24px, 6.8vw, 32px);
+    }
+
+    .app.result-open .brand p {
+      margin-top: 2px;
+      font-size: 9px;
+    }
+
+    .app.result-open .altar {
+      width: min(76vw, 300px);
+      height: clamp(235px, 30svh, 285px);
+      --tube-width: clamp(78px, 29%, 90px);
+      --sticks-width: clamp(78px, 29%, 88px);
+    }
+
+    .app.result-open .controls {
+      gap: 6px;
+    }
+
+    .secondary-row {
+      width: min(82vw, 360px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(16px, 5.5vw, 36px);
+      align-items: center;
+      justify-content: center;
+    }
+
+    .image-button {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform .12s ease, filter .12s ease, opacity .16s ease;
+      touch-action: manipulation;
+    }
+
+    .image-button[disabled] {
+      opacity: .58;
+      cursor: not-allowed;
+    }
+
+    .image-button:active { transform: translateY(1px) scale(.992); }
+
+    .image-button img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      filter: drop-shadow(0 5px 8px rgba(55, 34, 18, .18));
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .secondary-btn {
+      width: clamp(118px, 33vw, 158px);
+      height: clamp(46px, 10.5vw, 56px);
+      justify-self: center;
+    }
+
+    .draw-btn {
+      width: clamp(252px, 72vw, 308px);
+      height: clamp(58px, 14.4vw, 70px);
+    }
+
+    .status {
+      min-height: 18px;
+      color: rgba(68, 44, 25, .62);
+      font-size: 13px;
+      letter-spacing: .18em;
+      text-align: center;
+      transition: opacity .25s ease;
+      user-select: none;
+    }
+
+    .falling-stick {
+      position: absolute;
+      left: 50%;
+      top: 28%;
+      width: clamp(17px, 4.5vw, 25px);
+      transform: translate(-50%, 0) rotate(-2deg) scale(.9);
+      transform-origin: 50% 20%;
+      opacity: 0;
+      z-index: 8;
+      pointer-events: none;
+      filter: drop-shadow(0 6px 5px rgba(45, 28, 14, .2));
+    }
+
+    .falling-stick img { display: block; width: 100%; height: auto; }
+
+    .stick-name {
+      position: absolute;
+      left: 50%;
+      top: 21%;
+      transform: translateX(-50%);
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(11px, 3vw, 16px);
+      letter-spacing: .08em;
+      color: rgba(45, 23, 8, .74);
+      text-shadow:
+        0 1px 0 rgba(255, 215, 156, .18),
+        1px 0 0 rgba(24, 12, 4, .28),
+        -1px 0 0 rgba(255, 233, 192, .16);
+      mix-blend-mode: multiply;
+      filter: blur(.1px);
+      opacity: .92;
+    }
+
+    .falling-stick.show {
+      opacity: 1;
+      animation: stickFall .96s cubic-bezier(.2,.72,.24,1) both;
+    }
+
+    @keyframes stickFall {
+      0% { transform: translate(-50%, -14px) rotate(-4deg) scale(.72); opacity: 0; }
+      12% { opacity: 1; }
+      38% { transform: translate(-48%, 54px) rotate(10deg) scale(.9); }
+      70% { transform: translate(-51%, 112px) rotate(20deg) scale(.98); }
+      100% { transform: translate(-50%, 164px) rotate(28deg) scale(1); opacity: 1; }
+    }
+
+    .result-wrap {
+      width: var(--card-width);
+      position: relative;
+      height: 0;
+      margin-top: 0;
+      opacity: 0;
+      transform: translateY(20px) scale(.965);
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity .55s ease, transform .55s cubic-bezier(.22,1,.36,1), margin-top .35s ease;
+      z-index: 4;
+    }
+
+    .result-wrap.visible {
+      height: auto;
+      margin-top: clamp(6px, 1svh, 10px);
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+      overflow: visible;
+    }
+
+    .result-card-img {
+      width: 100%;
+      display: block;
+      filter: drop-shadow(0 12px 16px rgba(47, 30, 14, .2));
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .result-content {
+      position: absolute;
+      inset: 10.6% 6.8% 9.8% 5.8%;
+      display: grid;
+      grid-template-columns: 18.5% 1fr;
+      gap: 2.8%;
+      align-items: stretch;
+      overflow: hidden;
+    }
+
+    .left-panel {
+      min-width: 0;
+      position: relative;
+      padding: 0;
+      color: rgba(61,43,31,.82);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .lot-number {
+      position: absolute;
+      top: 2%;
+      left: 0;
+      width: 86%;
+      font-size: clamp(9px, 2.2vw, 12px);
+      letter-spacing: .08em;
+      white-space: nowrap;
+    }
+
+    .hexagram {
+      position: absolute;
+      top: 30%;
+      left: 43%;
+      width: min(74%, 62px);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(3px, .78vw, 5px);
+      margin: 0;
+      transform: translateX(-50%);
+    }
+
+    .yao {
+      height: clamp(4px, .95vw, 6px);
+      display: flex;
+      justify-content: center;
+      gap: 15%;
+    }
+
+    .yao.yang::before,
+    .yao.yin::before,
+    .yao.yin::after {
+      content: "";
+      height: 100%;
+      border-radius: 2px;
+      background: rgba(58, 40, 26, .9);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+    }
+
+    .yao.yang::before { width: 100%; }
+    .yao.yin::before, .yao.yin::after { width: 39%; }
+
+    .small-name {
+      position: absolute;
+      left: 0;
+      bottom: 2.5%;
+      width: 86%;
+      font-size: clamp(9px, 2.15vw, 11px);
+      letter-spacing: .08em;
+      color: rgba(72, 49, 31, .72);
+      white-space: nowrap;
+    }
+
+    .main-panel {
+      min-width: 0;
+      position: relative;
+      height: 100%;
+      padding: 0 4.5% 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      overflow: hidden;
+    }
+
+    .result-title {
+      margin: 0;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", serif;
+      font-size: clamp(20px, 5.2vw, 28px);
+      line-height: 1.05;
+      letter-spacing: .08em;
+      color: rgba(50, 35, 24, .96);
+      padding-right: clamp(72px, 17vw, 92px);
+    }
+
+    .level-row {
+      width: calc(100% - clamp(74px, 18vw, 96px));
+      margin-top: clamp(4px, .95vw, 6px);
+      padding-bottom: clamp(4px, .8vw, 6px);
+      border-bottom: 1px dashed rgba(89, 61, 36, .24);
+      min-height: clamp(18px, 4vw, 22px);
+      font-size: clamp(11px, 2.6vw, 14px);
+      line-height: 1.2;
+      letter-spacing: .08em;
+      color: rgba(65, 43, 27, .68);
+    }
+
+    .stamp-block {
+      position: absolute;
+      right: 5.8%;
+      top: 0;
+      width: clamp(42px, 9.2vw, 54px);
+      display: grid;
+      justify-items: center;
+      gap: clamp(1px, .35vw, 3px);
+      color: #873d25;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+    }
+
+    .stamp {
+      width: clamp(31px, 7vw, 39px);
+      aspect-ratio: 1 / 1;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid rgba(136, 64, 38, .65);
+      color: #873d25;
+      font-size: clamp(15px, 3.6vw, 19px);
+      background: radial-gradient(circle, rgba(168,85,48,.16), rgba(168,85,48,.04));
+      box-shadow: inset 0 0 0 3px rgba(137,60,37,.08);
+      transform: rotate(-8deg);
+    }
+
+    .poem {
+      margin: clamp(8px, 1.6vw, 11px) 0 0;
+      font-family: "Kaiti SC", "STKaiti", "KaiTi", serif;
+      font-size: clamp(13px, 3.05vw, 16px);
+      line-height: 1.54;
+      letter-spacing: .055em;
+      white-space: pre-line;
+      word-break: keep-all;
+      overflow-wrap: normal;
+      color: rgba(45, 31, 21, .9);
+    }
+
+    .explain {
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-top: clamp(6px, 1.2vw, 9px);
+      padding-top: 0;
+      border-top: none;
+      font-size: clamp(10px, 2.25vw, 13px);
+      line-height: 1.42;
+      letter-spacing: .01em;
+      text-align: left;
+      word-break: normal;
+      overflow-wrap: break-word;
+      color: rgba(65, 43, 27, .78);
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+
+    .explain::-webkit-scrollbar {
+      display: none;
+    }
+
+    .footer {
+      margin: 8px 0 0;
+      color: rgba(65, 43, 27, .48);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-align: center;
+    }
+
+    @media (min-width: 381px) and (max-width: 600px) {
+      .brand {
+        margin-top: clamp(26px, 5svh, 42px);
+      }
+
+      .app.result-open .brand {
+        margin-top: clamp(24px, 4.4svh, 36px);
+      }
+
+      .result-content {
+        inset: 10.8% 6.2% 9.8% 5.8%;
+        grid-template-columns: 18.5% 1fr;
+        gap: 2.8%;
+      }
+
+      .main-panel {
+        padding-right: 4.2%;
+      }
+
+      .result-title {
+        font-size: clamp(19px, 4.8vw, 26px);
+        padding-right: clamp(62px, 16vw, 78px);
+      }
+
+      .stamp-block {
+        width: clamp(42px, 9.6vw, 54px);
+        right: 5%;
+        top: 0;
+      }
+
+      .poem {
+        font-size: clamp(12px, 3vw, 15px);
+        line-height: 1.48;
+        letter-spacing: .04em;
+      }
+
+      .explain {
+        font-size: clamp(10px, 2.65vw, 13px);
+        line-height: 1.42;
+        letter-spacing: .01em;
+      }
+    }
+
+    @media (min-width: 601px) and (max-width: 1024px) {
+      :root {
+        --card-width: min(88vw, 620px);
+      }
+
+      .result-content {
+        inset: 10.8% 7% 9.8% 5.8%;
+        grid-template-columns: 18.5% 1fr;
+        gap: 2.8%;
+      }
+
+      .main-panel {
+        padding-right: 5%;
+      }
+
+      .result-title {
+        font-size: clamp(25px, 3.9vw, 33px);
+        padding-right: clamp(92px, 14vw, 116px);
+      }
+
+      .stamp-block {
+        width: clamp(62px, 8.8vw, 78px);
+        right: 5.8%;
+        top: .2%;
+      }
+
+      .stamp {
+        width: clamp(42px, 6vw, 54px);
+        font-size: clamp(21px, 3vw, 27px);
+      }
+
+      .level-row {
+        font-size: clamp(15px, 2.2vw, 18px);
+      }
+
+      .poem {
+        font-size: clamp(16px, 2.35vw, 20px);
+        line-height: 1.5;
+      }
+
+      .explain {
+        margin-top: clamp(7px, .9vw, 10px);
+        padding-top: 0;
+        font-size: clamp(13px, 1.75vw, 16px);
+        line-height: 1.48;
+        letter-spacing: .02em;
+      }
+    }
+
+    @media (max-width: 380px) {
+      .app { padding-left: 8px; padding-right: 8px; }
+      .brand {
+        margin-top: clamp(24px, 4.6svh, 36px);
+      }
+      .app.result-open .brand {
+        margin-top: clamp(22px, 4svh, 32px);
+      }
+      .altar {
+        width: min(92vw, 330px);
+        height: clamp(285px, 40svh, 320px);
+        --tube-width: clamp(96px, 30%, 108px);
+        --sticks-width: clamp(96px, 29%, 106px);
+      }
+      .result-content {
+        inset: 11% 6.2% 9.6% 5.8%;
+        grid-template-columns: 18.5% 1fr;
+        gap: 2.8%;
+      }
+      .poem { font-size: clamp(11px, 3.15vw, 14px); line-height: 1.42; letter-spacing: .035em; }
+      .main-panel { padding-right: 4.5%; }
+      .result-title { padding-right: clamp(56px, 15vw, 66px); }
+      .stamp-block { width: clamp(39px, 9.6vw, 46px); right: 4.8%; top: 0; }
+      .explain { font-size: clamp(9px, 2.65vw, 12px); line-height: 1.38; letter-spacing: .005em; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="brand" aria-label="扶归灵签">
+      <h1>扶归灵签<span class="seal">问</span></h1>
+      <p>FUGUE ORACLE</p>
+    </header>
+
+    <section class="altar" id="altar" aria-hidden="true">
+      <img class="tube-shell" src="assets/tube-body.png" alt="" />
+      <img class="sticks-layer left" src="assets/sticks-left.png" alt="" />
+      <img class="sticks-layer center" src="assets/sticks-center.png" alt="" />
+      <img class="sticks-layer right" src="assets/sticks-right.png" alt="" />
+      <img class="tube-front-mask" src="assets/tube-front-mask.png" alt="" />
+      <div class="falling-stick" id="fallingStick">
+        <img src="assets/stick-fall.png" alt="" />
+        <span class="stick-name" id="stickName">扶归</span>
+      </div>
+    </section>
+
+    <section class="controls" aria-label="抽签操作">
+      <div class="secondary-row">
+        <button class="image-button secondary-btn" id="btnBajing" type="button" aria-label="八经，洗牌">
+          <img src="assets/btn-bajing.png" data-normal="assets/btn-bajing.png" data-active="assets/btn-bajing-active.png" alt="八经" />
+        </button>
+        <button class="image-button secondary-btn" id="btnLiuyao" type="button" aria-label="六爻，洗牌">
+          <img src="assets/btn-liuyao.png" data-normal="assets/btn-liuyao.png" data-active="assets/btn-liuyao-active.png" alt="六爻" />
+        </button>
+      </div>
+      <button class="image-button draw-btn" id="btnDraw" type="button" aria-label="抽取灵签">
+        <img src="assets/btn-draw.png" data-normal="assets/btn-draw.png" data-active="assets/btn-draw-active.png" alt="抽取灵签" />
+      </button>
+      <div class="status" id="status">静心一念，轻触问签</div>
+    </section>
+
+    <section class="result-wrap" id="resultWrap" aria-live="polite">
+      <img class="result-card-img" src="assets/result-card-blank.png" alt="" />
+      <div class="result-content">
+        <aside class="left-panel">
+          <div class="lot-number" id="lotNumber">第〇〇〇签</div>
+          <div class="hexagram" id="hexagram"></div>
+          <div class="small-name" id="smallName">卦名</div>
+        </aside>
+        <article class="main-panel">
+          <div class="stamp-block">
+            <div class="stamp" id="stamp">吉</div>
+          </div>
+          <h2 class="result-title" id="resultTitle">扶归灵签</h2>
+          <div class="level-row">
+            <span id="levelText">等级</span>
+          </div>
+          <div class="poem" id="poemText">签诗</div>
+          <div class="explain" id="explainText">解曰</div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">扶归 · 回答你的每一次叩问</footer>
+
+    <audio id="shakeAudio" src="assets/shake.mp3" preload="auto"></audio>
+    <audio id="dropAudio" src="assets/drop.mp3" preload="auto"></audio>
+  </main>
+
+  <script>
+    const FORTUNES = [
+  {
+    "id": "001",
+    "name": "乾为天",
+    "level": "上上卦",
+    "lines": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "poem": "困龙得水好运交，不由喜气上眉梢。\n一切谋望皆如意，向后时运渐渐高。",
+    "explanation": "乾卦是根据万物变通的道理，以“元、贞、利、亨”为卦辞，示吉祥如意"
+  },
+  {
+    "id": "002",
+    "name": "坤为地",
+    "level": "上上卦",
+    "lines": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "poem": "肥羊失群入山岗，饿虎逢之把口张。\n适口充肠心欢喜，卦若占之大吉昌。",
+    "explanation": "坤为地，顺从天。承载万物，伸展无穷无尽。坤以雌马为象征，表明地道生育抚养万物，而又依天顺时，性情温顺。以\"先迷后得\"证明\"坤\"顺从，依随\"乾\"，方能把握正确方向，遵循正道，获取吉利。。"
+  },
+  {
+    "id": "003",
+    "name": "水雷屯",
+    "level": "下下卦",
+    "lines": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "poem": "风刮乱丝不见头，颠三倒四犯忧愁\n慢从款来左顺遂，急促反惹不自由。",
+    "explanation": "震为雷喻动；坎为雨喻险。雷雨交加，险象丛生，环境恶劣。\"屯\"原指植物萌生大地。万物始生，充满艰难险阻，然而顺时应运，必欣欣向荣。"
+  },
+  {
+    "id": "004",
+    "name": "水雷屯",
+    "level": "中下卦",
+    "lines": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "poem": "卦中爻象犯小耗，君子占之运不高。\n婚姻合伙有琐碎，做事必然受苦劳。",
+    "explanation": "艮是山的形象，喻止：坎是水的形象，喻险。卦形为山下有险，仍不停止前进，是为蒙昧，故称蒙卦。因把握时机，行动切合时宜，因此，具有启蒙和通达的卦象。"
+  },
+  {
+    "id": "005",
+    "name": "水天需",
+    "level": "中上卦",
+    "lines": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "poem": "明珠土埋日久深，无光无亮到如今。\n忽然大风吹土去，自然显露有重新。",
+    "explanation": "上卦是坎，险陷之意；下卦是乾，刚健之意。以刚逢险，宜稳健为妥，不可冒失行动，观时待变，所往一定成功。"
+  },
+  {
+    "id": "006",
+    "name": "天水讼",
+    "level": "中下卦",
+    "lines": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "poem": "心中有事事难做，恰是二人争路走。\n雨下俱是要占先，谁肯让谁走一步。",
+    "explanation": "同需卦相反，互为\"综卦\"。乾为刚健，坎为险陷。刚与险，健与险，彼此反对，定生争讼。争讼非善事，务必慎重戒惧。"
+  },
+  {
+    "id": "007",
+    "name": "地水师",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "poem": "将帅领旨去出征，骑着烈马拉硬弓。\n百步穿杨去得准，箭中金钱喜气生。",
+    "explanation": "师指军队。坎为水，为险：坤为地，为顺，喻寓兵于农。兵凶战危，用兵乃圣人不得已而为之，但它可以顺利无阻碍地解决矛盾，因为顺乎形势，师出有名，故能化凶为吉。"
+  },
+  {
+    "id": "008",
+    "name": "水地比",
+    "level": "上上卦",
+    "lines": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "poem": "顺风行船扬起帆，上天又助一蓬风。\n不用费力逍遥去，任意而行大亨通。",
+    "explanation": "坤为地；坎为水。水附大地，地纳河海，相互依赖，亲密无间。此卦与师卦完全相反，互为综卦。它阐述的是相亲相辅，宽宏无私，精诚团结的道理。"
+  },
+  {
+    "id": "009",
+    "name": "风天小畜",
+    "level": "下下卦",
+    "lines": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      1
+    ],
+    "poem": "苗逢旱天尽焦梢，水想云浓雨不浇。\n农人仰面长吁气，是从款来莫心高。",
+    "explanation": "乾为天，巽为风。喻风调雨顺，谷物滋长，故卦名小畜(蓄)。力量有限，须待发展到一定程度，才可大有作为。"
+  },
+  {
+    "id": "010",
+    "name": "天泽履",
+    "level": "中上卦",
+    "lines": [
+      1,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "poem": "凤凰落在西歧山，去鸣几声出圣贤\n天降文王开基业，富贵荣华八百年",
+    "explanation": "乾为天，兑为泽；以天喻君以泽喻民，原文：\"履(踩)虎尾，不咥(咬)人。\"故结果吉利。君上民下，各得其位。兑柔遇乾刚，所履危。履意为实践，卦义是脚踏实地向前进取之意。"
+  },
+  {
+    "id": "011",
+    "name": "地天泰",
+    "level": "中中卦",
+    "lines": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "poem": "学文满腹入场闱，三元及第得意回。\n从今解去愁和闷，喜庆平地一声雷。",
+    "explanation": "乾为天为阳；坤为地为阴，阴阳交感，上下互通，天地相交，万物纷纭，反之则凶。\n万事万物，皆对立，转化，盛极必衰，衰而转盛，故应时而变者泰(通)。"
+  },
+  {
+    "id": "012",
+    "name": "天地否",
+    "level": "中中卦",
+    "lines": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "poem": "虎落陷坑不堪言，进前容易退后难。\n谋望不遂自己便，疾病口舌事牵连。",
+    "explanation": "其结构，系阳气上升，阴气下降，天地不交，万物不通。表明泰极而否，否极泰来，互为因果。所求结果与此刻状态相反。"
+  },
+  {
+    "id": "013",
+    "name": "天火同人",
+    "level": "中上卦",
+    "lines": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "poem": "心中有事犯猜疑，谋望从前不着实。\n幸遇明人来指引，诸般忧闷自消之。",
+    "explanation": "乾为天，为君；离为火，为臣\n民百姓，上天下火，火性上升，同于天，上下和同，同舟共济，人际关系和谐，天下大同。"
+  },
+  {
+    "id": "014",
+    "name": "火天大有",
+    "level": "上上卦",
+    "lines": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "poem": "砍树摸雀做事牢，是非口舌自然消。\n婚姻合伙来费力，若问走失未逃脱。",
+    "explanation": "上卦为离，为火；下卦为乾，为天。火在天上，普照万物，万民归顺，顺天依时，大有所成。"
+  },
+  {
+    "id": "015",
+    "name": "地山谦",
+    "level": "中中卦",
+    "lines": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "poem": "天赐贫人一封金，不争不抢两平分。\n彼此分得金到手，一切谋望全遂心。",
+    "explanation": "艮为山，坤为地。地面有山，地卑(低)而山高，为内高外低，比喻功高不自居，名高不自誉，位高不自傲。这就是谦。"
+  },
+  {
+    "id": "016",
+    "name": "雷地豫",
+    "level": "中中卦",
+    "lines": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "poem": "太公插下杏黄旗，收妖为徒归西歧。\n自此青龙得了位，一旦谋望百事宜。",
+    "explanation": "坤为地为顺；震为雷为动。雷依时出，预示大地回春。因顺而动，和乐之源。此卦与谦卦互为综卦，交互作用。"
+  },
+  {
+    "id": "017",
+    "name": "泽雷随",
+    "level": "中中卦",
+    "lines": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "poem": "泥里步踏这几年，推车靠崖在眼前。\n目下就该再使力，扒上崖去发财源。",
+    "explanation": "震为雷，为动；兑为悦。动而悦就是\"随\"。随指相互顺从，己有随物，物能随己，彼此沟通。随必依时顺势，有原则和条件，以坚贞为前提。"
+  },
+  {
+    "id": "018",
+    "name": "山风蛊",
+    "level": "中中卦",
+    "lines": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "poem": "卦中爻象如推磨，顺当为福反为祸。\n心中有益且迟迟，凡事尽从忙处错。",
+    "explanation": "蛊本意为事，引申为多事，混乱。器皿久不用而生虫称\"蛊\",喻天下久安而因循，腐败，必须革新创造，治理整顿，挽救危机，重振事业。"
+  },
+  {
+    "id": "019",
+    "name": "地泽临",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "poem": "君王无道民倒悬，常想拨云见青天。\n幸逢明主施仁政，重又安居乐自然。",
+    "explanation": "坤为地；兑为泽，地高于泽，泽容于地。喻君主亲临天下，治国安邦，上下融洽。"
+  },
+  {
+    "id": "020",
+    "name": "风地观",
+    "level": "中上卦",
+    "lines": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "poem": "卦遇蓬花旱逢河，生意买卖利息多。\n婚姻自有人来助，出门永不受折磨。",
+    "explanation": "风行地上，喻德教遍施。观卦与临卦互为综卦，交相使用。在上者以道义观天下；在下者以敬仰瞻上，人心顺服归从。"
+  },
+  {
+    "id": "021",
+    "name": "火雷噬嗑",
+    "level": "上上卦",
+    "lines": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "poem": "运拙如同身受饥，幸得送饭又送食。\n适口充腹心欢喜，忧愁从此渐消移。",
+    "explanation": "离为阴卦；震为阳卦。阴阳相交，咬碎硬物，喻恩威并施，宽严结合，刚柔相济。噬嗑为上下颚咬合，咀嚼。因此又有克难出吉之象。"
+  },
+  {
+    "id": "022",
+    "name": "山火贲",
+    "level": "中上卦",
+    "lines": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "poem": "近来运转锐气周，窈窕淑女君子求。\n钟鼓乐之大吉庆，占者逢之喜临头。",
+    "explanation": "离为火为明；艮为山为止。文明而有节制。贲卦论述文与质的关系，以质为主，以文调节。贲，文饰，修饰。"
+  },
+  {
+    "id": "023",
+    "name": "山地剥",
+    "level": "中下卦",
+    "lines": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "poem": "鹊遇天晚宿林中，不知林内先有鹰。\n虽然同处心生恶，卦若逢之是非轻。",
+    "explanation": "五阴在下，一阳在上，阴盛而阳孤；高山附于地。二者都是剥落象，故为\"剥卦\".\n此卦阴盛阳衰，喻小人得势，君子困顿，事业败坏。"
+  },
+  {
+    "id": "024",
+    "name": "地雷复",
+    "level": "中中卦",
+    "lines": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "poem": "马氏太公不相合，世人占之忧疑多。\n恩人无义反为怨，是非平地起风波。",
+    "explanation": "震为雷，为动；坤为地为顺，动则顺，顺其自然。动在顺中，内阳外阴，循序运动，进退自如，利于前进。"
+  },
+  {
+    "id": "025",
+    "name": "天雷无妄",
+    "level": "下下卦",
+    "lines": [
+      1,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "poem": "飞鸟失机落笼中，纵然奋飞不能腾。\n目下只宜守本分，妄想扒高万不能。",
+    "explanation": "乾为天，为刚为健；震为雷，为刚为动。动而健，刚阳盛，人心振奋，必有所得，但唯循纯正，不可妄行。无妄必有获，必可致福。"
+  },
+  {
+    "id": "026",
+    "name": "山天大畜",
+    "level": "中上卦",
+    "lines": [
+      1,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "poem": "忧愁常锁两眉头，千头万绪挂心间。\n从今以后防开阵，任意行而不相干。",
+    "explanation": "乾为天，乾性刚健；艮为山，山性笃实。畜者积聚，大畜意为大积蓄。为此不畏严重的艰难险阻，努力修身养性以丰富德业。"
+  },
+  {
+    "id": "027",
+    "name": "山雷颐",
+    "level": "上上卦",
+    "lines": [
+      1,
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "poem": "太公独钓渭水河，手执丝杆忧愁多。\n时来又遇文王访，自此永不受折磨。",
+    "explanation": "震为雷，艮为山。山在上而雷在下，外实内虚。春暖万物养育，依时养贤育民。阳实阴虚，实者养人，虚者为人养。自食其力。"
+  },
+  {
+    "id": "028",
+    "name": "泽风大过",
+    "level": "中下卦",
+    "lines": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "poem": "夜晚梦里梦金银，醒来仍不见一文。\n目下只宜求本分，思想络是空劳神。",
+    "explanation": "兑为泽为悦，巽为木为顺，泽水淹舟，遂成大错。阴阳爻相反，阳大阴小，行动非常，有过度之形象，内刚外柔。"
+  },
+  {
+    "id": "029",
+    "name": "坎为水",
+    "level": "下下卦",
+    "lines": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "poem": "一轮明月照水中，只见影儿不见踪。\n愚夫当财下去取，摸来摸去一场空。",
+    "explanation": "坎为水，为险，两坎相重，险上加险，险阻重重。一阳陷二阴。所幸阴虚阳实，诚信可豁然贯通。虽险难重重，却能显人性光彩。"
+  },
+  {
+    "id": "030",
+    "name": "坎为水",
+    "level": "中上卦",
+    "lines": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "poem": "官人来占主高升，庄农人家产业增。\n生意买卖利息厚，匠艺占之大亨通。",
+    "explanation": "离者丽也，附着之意，一阴附丽，上下二阳，该卦象征火，内空外明，离为火，为明为日，太阳反复升落，运行不息，柔顺为心。"
+  },
+  {
+    "id": "031",
+    "name": "泽山咸",
+    "level": "中上卦",
+    "lines": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "poem": "运去黄金失色，时来棒槌发芽。\n月令极好无差，且喜心宽意大。",
+    "explanation": "艮为山；泽为水。兑柔在上，艮刚在下，水向下渗，柔上而刚下，交相感应。感则\n成。"
+  },
+  {
+    "id": "032",
+    "name": "雷风恒",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "poem": "渔翁寻鱼运气好，鱼来撞网跑不了。\n别人使本挣不来，谁想一到就凑合。",
+    "explanation": "震为男为雷；巽为女为风。震刚在上，巽柔在下。刚上柔下，造化有常，相互助长。阴阳相应，常情，故称为恒。"
+  },
+  {
+    "id": "033",
+    "name": "天山遁",
+    "level": "下下卦",
+    "lines": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      0
+    ],
+    "poem": "浓云蔽日不光明，劝君且莫出远行。\n婚姻求财皆不利，提防口舌到门庭。",
+    "explanation": "乾为天，艮为山。天下有山，山高天退。阴长阳消，小人得势，君子退隐，明哲保身，伺机而救天下。"
+  },
+  {
+    "id": "034",
+    "name": "雷天大壮",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      1,
+      1,
+      1,
+      1
+    ],
+    "poem": "封占工师得大木，眼前该是走上路。\n时来运转多顺当，有事自管放心宽。",
+    "explanation": "震为雷；乾为天。乾刚震动。天鸣雷，云雷滚，声势宏大，阳气盛壮，万物生长。刚壮有力，故日壮。大而且壮，故名大壮。四阳壮盛，积极而有所作为，上正下正，标正影直。"
+  },
+  {
+    "id": "035",
+    "name": "火地晋",
+    "level": "中上卦",
+    "lines": [
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "poem": "锄地锄去苗里草，谁想财帛将人找。\n一锄锄出银子来，这个运气也算好。",
+    "explanation": "离为日，为光明；坤为地。太阳高悬，普照大地，大地卑顺，万物生长，光明磊落，柔进上行，喻事业蒸蒸日上。"
+  },
+  {
+    "id": "036",
+    "name": "地火明夷",
+    "level": "中下卦",
+    "lines": [
+      0,
+      0,
+      0,
+      1,
+      0,
+      1
+    ],
+    "poem": "时乖运拙走不着，急忙过河拆了桥。\n恩人无义反为怨，凡事无功枉受劳。",
+    "explanation": "离为明，坤为顺；离为日，坤为地。日没入地，光明受损，前途不明，环境困难，宜遵时养晦，坚守正道，外愚内慧，韬光养晦。"
+  },
+  {
+    "id": "037",
+    "name": "风火家人",
+    "level": "下下卦",
+    "lines": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "poem": "一朵鲜花镜中开，看着极好取不来。\n劝君休把镜花恋，卦若逢之主可怪。",
+    "explanation": "离为火；巽为风。火使热气上升，成为风。一切事物皆应以内在为本，然后伸延到外。发生于内，形成于外。喻先治家而后治天下，家道正，天下安乐。"
+  },
+  {
+    "id": "038",
+    "name": "火泽睽",
+    "level": "下下卦",
+    "lines": [
+      1,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "poem": "此卦占来运气歹，如同太公作买卖。\n贩猪牛快贩羊迟，猪羊齐贩断了宰。",
+    "explanation": "离为火；兑为泽。上火下泽，相违不相济。克则生，往复无空。万物有所不同，必有所异，相互矛盾。睽即矛盾。"
+  },
+  {
+    "id": "039",
+    "name": "水山蹇",
+    "level": "下下卦",
+    "lines": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "poem": "大雨倾地雪满天，路上行人苦又寒。\n拖泥带水费尽力，事不遂心且耐烦。",
+    "explanation": "坎为水，艮为山。山高水深，困难重重，人生险阻，见险而止，明哲保身，可谓智慧，蹇，行艰难。"
+  },
+  {
+    "id": "040",
+    "name": "雷水解",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "poem": "目下月令如过关，千辛万苦受熬煎。\n时来恰相有人救，任意所为不相干。",
+    "explanation": "震为雷为动；坎为水为险。险在内，动在外。严冬天地闭塞，静极而动。万象更新，冬去春来，一切消除，是为解。"
+  },
+  {
+    "id": "041",
+    "name": "山泽损",
+    "level": "下下卦",
+    "lines": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      1
+    ],
+    "poem": "时动不至费心多，比作推车受折磨。\n山路崎岖吊下耳，左插右按按不着。",
+    "explanation": "艮为山；兑为泽。上山下泽，大泽浸蚀山根之象。损中有益且益中有损，损益相间。二者之间，不可不慎重对待。损下益上即治理国家，过度会损伤国基。应损则损，但必量力，适度。"
+  },
+  {
+    "id": "042",
+    "name": "风雷益",
+    "level": "上上卦",
+    "lines": [
+      1,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "poem": "时来运转吉气发，多年枯木又开花。\n枝叶重生多茂盛，几人见了几人夸。",
+    "explanation": "巽为风；震为雷。风雷激荡，其势愈强，雷愈响，风雷，相助互长，交相助益。此卦与损卦相反。它是损上以益下，后者是损下以益上。二卦阐述的是损益的原则。"
+  },
+  {
+    "id": "043",
+    "name": "泽天夬",
+    "level": "上上卦",
+    "lines": [
+      0,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "poem": "蜘蛛脱网赛天军，粘住游蜂翅翎毛。\n幸有大风吹破网，脱离灾难又逍遥。",
+    "explanation": "乾为天为健；兑为泽为悦。泽气上升，决注成雨，雨施大地，滋润万物。五阳去一阴，去之不难，决(去之意)即可，故名为夬，夬即决。"
+  },
+  {
+    "id": "044",
+    "name": "天风姤",
+    "level": "上卦",
+    "lines": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "poem": "他乡遇友喜气欢，须知运气福重添。\n自今交了顺当运，向后管保不相干。",
+    "explanation": "乾为天，巽为风。天下有风，吹遍大地，阴阳交合，万物茂盛。姤卦与夬卦相反，互为\"综卦\".即遘，阴阳相遇。但五阳一阴，不能长久相处。"
+  },
+  {
+    "id": "045",
+    "name": "泽地萃",
+    "level": "中上卦",
+    "lines": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "poem": "游鱼戏水被网惊，跳过龙门身化龙。\n三尺杨柳垂金线，万朵桃花显你能。",
+    "explanation": "坤为地为顺；兑为泽为水。泽泛滥淹没大地，人众多相互斗争，危机必四伏，务必顺天任贤，未雨绸缪，柔顺而又和悦，彼此相得益彰，安居乐业。萃，聚集，团结。"
+  },
+  {
+    "id": "046",
+    "name": "地风升",
+    "level": "上上卦",
+    "lines": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      0
+    ],
+    "poem": "士人来占必得名，生意买卖也兴隆。\n匠艺逢之交易好，农间庄稼亦收成。",
+    "explanation": "坤为地为顺；巽为木为逊。大地生长树木，茁壮成长，日渐高大成材。喻事业步步高升，前程远大，故名\"升\"."
+  },
+  {
+    "id": "047",
+    "name": "泽水困",
+    "level": "中上卦",
+    "lines": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "poem": "时运不来好伤怀，撮上押去把梯抬。\n一筒虫翼无到手，转了上去下不来。",
+    "explanation": "兑为阴为泽喻悦；坎为阳为水喻险。泽水困，陷入困境，才智难以施展，仍坚守正道，自得其乐，必可成事，摆脱困境。"
+  },
+  {
+    "id": "048",
+    "name": "水风井",
+    "level": "上上卦",
+    "lines": [
+      0,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "poem": "枯井破费已多年，一朝流泉出来鲜。\n资生济渴人称羡，时来运转喜自然。",
+    "explanation": "坎为水；巽为木。树木得水而蓬勃生长。人靠水井生活，水井由人挖掘而成。相互为养，井以水养人，经久不竭，人应取此德而勤劳自勉。"
+  },
+  {
+    "id": "049",
+    "name": "泽火革",
+    "level": "上上卦",
+    "lines": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1
+    ],
+    "poem": "苗逢旱天渐渐衰，幸得天恩降雨来。\n忧去喜来能变化，求谋干事遂心怀。",
+    "explanation": "离为火，兑为泽，泽内有水。水在上而下浇，火在下而上升。火旺水干；水大火熄。二者相生亦相克，必然出现变革。变革是宇宙的基本规律。"
+  },
+  {
+    "id": "050",
+    "name": "火风鼎",
+    "level": "中下卦",
+    "lines": [
+      1,
+      0,
+      1,
+      1,
+      1,
+      0
+    ],
+    "poem": "莺鹜蛤蜊落沙滩，蛤蜊莺鹜两翅扇。\n渔人进前双得利，失走行人却自在。",
+    "explanation": "燃木煮食，化生为熟，除旧布新之意。鼎为重宝大器，三足稳重之象。煮食，喻食物充足，不再有困难和困扰。在此基础上宜变革，发展事业。"
+  },
+  {
+    "id": "051",
+    "name": "震为雷",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      1
+    ],
+    "poem": "一口金钟在淤泥，人人拿着当顽石\n忽然一日钟悬起，响亮一声天下知。",
+    "explanation": "震为雷，两震相叠，则反响巨大，可消除沉闷之气，亨通畅达。平日应居安思危，怀恐惧心理，不敢有所怠慢，遇到突发事变，也能安然自若，谈笑如常。"
+  },
+  {
+    "id": "052",
+    "name": "艮为山",
+    "level": "中下卦",
+    "lines": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "poem": "财帛常打心头走，可惜眼前难到手。\n不如意时且忍耐，逢着闲事休开口。",
+    "explanation": "艮为山，二山相重，喻静止。它和震卦相反。高潮过后，必然出现低潮，即进入事物的相对静止阶段。静止如山，宜止则止，宜行则行。行止即动静，都不可失机，应恰到好处，动静得宜，适可而止。"
+  },
+  {
+    "id": "053",
+    "name": "风山渐",
+    "level": "上上卦",
+    "lines": [
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+    ],
+    "poem": "俊鸟幸得出笼中，脱离灾难显威风。\n一朝得意福力至，东西南北任意行。",
+    "explanation": "艮为山，巽为木。山上有木，逐渐成长，山也随着增高。这是逐渐进步的过程，故称渐，渐即进，渐渐前进而不急速。"
+  },
+  {
+    "id": "054",
+    "name": "雷泽归妹",
+    "level": "下下卦",
+    "lines": [
+      0,
+      0,
+      1,
+      0,
+      1,
+      1
+    ],
+    "poem": "求鱼须当向水中，树上求之不顺情。\n受尽爬揭难随意，劳而无功运平平。",
+    "explanation": "震为动，为长男；兑为悦，为少女。以少女从长男，即产生爱慕之情，有婚姻之动，有嫁女之象，故称归妹。男婚女嫁，天地大义，人的开始和终结。上卦与渐卦为综卦，交互为用。"
+  },
+  {
+    "id": "055",
+    "name": "雷火丰",
+    "level": "上上卦",
+    "lines": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      1
+    ],
+    "poem": "古镜昏暗好几年，一朝磨明似月圆。\n君子谋事逢此卦，近来运转喜自然。",
+    "explanation": "电闪雷鸣，成就巨大，喻达到顶峰，如日中天。告诫：务必注意事物向相反方面发展。治乱相因，盛衰无常，不可不警惕。"
+  },
+  {
+    "id": "056",
+    "name": "火山旅",
+    "level": "下下卦",
+    "lines": [
+      1,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "poem": "飞鸟树上垒窝巢，小人使计举火烧。\n君占此卦为不吉，一切谋望枉徒劳。",
+    "explanation": "与丰卦相反，互为\"综卦\".山中燃火，烧而不止，火势不停地向前蔓延，如同途中行人，急于赶路。因而称旅卦。"
+  },
+  {
+    "id": "057",
+    "name": "巽为风",
+    "level": "中上卦",
+    "lines": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0
+    ],
+    "poem": "一叶孤舟落沙滩，有篙无水进退难。\n时逢大雨江湖溢，不用费力任往返。",
+    "explanation": "巽为风，两风相重，长风不绝且无孔不入，巽义为顺。谦逊的态度和行为可无往不利。"
+  },
+  {
+    "id": "058",
+    "name": "兑为泽",
+    "level": "上上卦",
+    "lines": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      1
+    ],
+    "poem": "这个卦象真可取，觉着做事不费力。\n休要错过这机关，事事觉得随心意。",
+    "explanation": "兑为悦，泽为水，两泽相连，两水交流，上下相和，团结一致，朋友相助，欢欣喜悦。同秉刚健之德，外抱柔和之姿，坚行正道，导民向上。"
+  },
+  {
+    "id": "059",
+    "name": "风水涣",
+    "level": "下下卦",
+    "lines": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      0
+    ],
+    "poem": "隔河望见一锭金，欲取岸宽水又深。\n指望资财难到手，尽夜资财枉费心。",
+    "explanation": "风在水上行，推波助澜，四方流溢。涣，水流流散之意。象征组织和人心涣散，必用积极的手段和方法克服，战胜弊端，挽救涣散，转危为安。"
+  },
+  {
+    "id": "060",
+    "name": "水泽节",
+    "level": "上上卦",
+    "lines": [
+      0,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "poem": "时来运转喜气生，登台封神姜太公。\n到此诸神皆退位，纵然有祸不成凶。",
+    "explanation": "兑为泽，坎为水。泽有水而流有限，多必溢于泽外。因此要有节度，故称节。节卦与涣卦相反，互为综卦，交相使用。天地有节度才能常新，国家有节度才能安稳，个人有节度才能完美。"
+  },
+  {
+    "id": "061",
+    "name": "风泽中孚",
+    "level": "下下卦",
+    "lines": [
+      1,
+      1,
+      0,
+      0,
+      1,
+      1
+    ],
+    "poem": "路上行人色匆匆，急忙无桥过薄冰。\n小心谨慎过得去，一步错了落水中。",
+    "explanation": "本义孵，孵出的日期非常准确，有信的意义。卦形外实内虚，喻心中诚信，所以称中孚卦。这是立身处世的根本。"
+  },
+  {
+    "id": "062",
+    "name": "雷山小过",
+    "level": "中上卦",
+    "lines": [
+      0,
+      0,
+      1,
+      1,
+      0,
+      0
+    ],
+    "poem": "行人路过独木桥，心内惶恐眼里瞧。\n爽利保你过得去，慢行一定不安牢。",
+    "explanation": "艮为山，震为雷，过山雷鸣，不可不畏惧。阳为大，阴为小，卦外四阴超过中二阳，故称\"小过\"，小有越过。"
+  },
+  {
+    "id": "063",
+    "name": "水火既济",
+    "level": "中上卦",
+    "lines": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "poem": "金榜以上题姓名，不负当年苦用功。\n人逢此卦名吉庆，一切谋望大亨通。",
+    "explanation": "坎为水，离为火，水火相交，水在火上，水势压倒火势，救火大功告成。既，已经；济，成也。既济就是事情已经成功，但终将发生变故。"
+  },
+  {
+    "id": "064",
+    "name": "水火未济",
+    "level": "中下卦",
+    "lines": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1
+    ],
+    "poem": "离地着人几丈深，是防偷营劫寨人。\n后封太岁为凶煞，时加谨慎祸不侵。",
+    "explanation": "离为火，坎为水。火上水下，火势压倒水势，救火大功未成，故称未济。"
+  }
+];
+
+    let deck = [...FORTUNES];
+    let isBusy = false;
+    let currentResult = null;
+
+    const altar = document.getElementById("altar");
+    const appEl = document.querySelector(".app");
+    const resultWrap = document.getElementById("resultWrap");
+    const fallingStick = document.getElementById("fallingStick");
+    const stickName = document.getElementById("stickName");
+    const statusEl = document.getElementById("status");
+    const shakeAudio = document.getElementById("shakeAudio");
+    const dropAudio = document.getElementById("dropAudio");
+
+    const btnBajing = document.getElementById("btnBajing");
+    const btnLiuyao = document.getElementById("btnLiuyao");
+    const btnDraw = document.getElementById("btnDraw");
+
+    const lotNumber = document.getElementById("lotNumber");
+    const hexagram = document.getElementById("hexagram");
+    const smallName = document.getElementById("smallName");
+    const resultTitle = document.getElementById("resultTitle");
+    const levelText = document.getElementById("levelText");
+    const stamp = document.getElementById("stamp");
+    const poemText = document.getElementById("poemText");
+    const explainText = document.getElementById("explainText");
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function playAudio(audio, duration) {
+      if (!audio) return;
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+        const playPromise = audio.play();
+        if (duration) {
+          setTimeout(() => {
+            audio.pause();
+            audio.currentTime = 0;
+          }, duration);
+        }
+        if (playPromise && typeof playPromise.catch === "function") {
+          playPromise.catch(() => {});
+        }
+      } catch (err) {
+        // 移动端浏览器可能因系统限制拒绝播放；不阻断抽签流程。
+      }
+    }
+
+    function fisherYatesShuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function setBusy(value) {
+      isBusy = value;
+      [btnBajing, btnLiuyao, btnDraw].forEach(btn => btn.disabled = value);
+    }
+
+    function bindImageButton(button) {
+      const img = button.querySelector("img");
+      const normal = img.dataset.normal;
+      const active = img.dataset.active;
+
+      const press = () => { if (!button.disabled) img.src = active; };
+      const release = () => { img.src = normal; };
+
+      button.addEventListener("pointerdown", press);
+      button.addEventListener("pointerup", release);
+      button.addEventListener("pointercancel", release);
+      button.addEventListener("pointerleave", release);
+      button.addEventListener("blur", release);
+    }
+
+    [btnBajing, btnLiuyao, btnDraw].forEach(bindImageButton);
+
+    async function shortShuffle(sourceName) {
+      if (isBusy) return;
+      setBusy(true);
+      resultWrap.classList.remove("visible");
+      appEl.classList.remove("result-open");
+      deck = fisherYatesShuffle([...FORTUNES]);
+      statusEl.textContent = sourceName + "已动，签筒洗牌中";
+      playAudio(shakeAudio, 1000);
+
+      altar.classList.remove("shuffle-shake", "draw-shake");
+      // 强制重绘，确保连续点击时动画可重新触发。
+      void altar.offsetWidth;
+      altar.classList.add("shuffle-shake");
+
+      await sleep(1040);
+      altar.classList.remove("shuffle-shake");
+      statusEl.textContent = "洗牌已成，可抽取灵签";
+      setBusy(false);
+    }
+
+    function pickFortune() {
+      if (!deck.length) deck = fisherYatesShuffle([...FORTUNES]);
+      const index = Math.floor(Math.random() * deck.length);
+      return deck[index];
+    }
+
+    function formatPoem(poem) {
+      const cleaned = poem.replace(/\t/g, "").trim();
+      if (cleaned.includes("。")) {
+        return cleaned.replace(/\s+/g, "").replace(/。/g, "。\n").trim();
+      }
+      return cleaned;
+    }
+
+    function stampFromLevel(level) {
+      if (level.includes("上上")) return "大吉";
+      if (level === "上卦") return "吉";
+      if (level.includes("中上")) return "小吉";
+      if (level.includes("中中")) return "平";
+      if (level.includes("中下")) return "慎";
+      if (level.includes("下下")) return "凶";
+      return "签";
+    }
+
+    function renderHexagram(lines) {
+      hexagram.innerHTML = "";
+      lines.forEach(value => {
+        const line = document.createElement("div");
+        line.className = "yao " + (value ? "yang" : "yin");
+        hexagram.appendChild(line);
+      });
+    }
+
+    function renderResult(item) {
+      lotNumber.textContent = "第" + item.id + "签";
+      smallName.textContent = item.name;
+      resultTitle.textContent = item.name;
+      levelText.textContent = item.level;
+      stamp.textContent = stampFromLevel(item.level);
+      poemText.textContent = formatPoem(item.poem);
+      explainText.textContent = "解曰：" + item.explanation;
+      renderHexagram(item.lines);
+      appEl.classList.add("result-open");
+      resultWrap.classList.add("visible");
+    }
+
+    async function drawFortune() {
+      if (isBusy) return;
+      setBusy(true);
+      resultWrap.classList.remove("visible");
+      appEl.classList.remove("result-open");
+      currentResult = pickFortune();
+      stickName.textContent = currentResult.name;
+      statusEl.textContent = "正在摇签，请凝神";
+
+      playAudio(shakeAudio);
+      altar.classList.remove("shuffle-shake", "draw-shake");
+      fallingStick.classList.remove("show");
+      void altar.offsetWidth;
+      altar.classList.add("draw-shake");
+
+      await sleep(1850);
+      altar.classList.remove("draw-shake");
+
+      playAudio(dropAudio);
+      fallingStick.classList.remove("show");
+      void fallingStick.offsetWidth;
+      fallingStick.classList.add("show");
+      statusEl.textContent = "灵签已出";
+
+      await sleep(1260);
+      renderResult(currentResult);
+
+      await sleep(520);
+      fallingStick.classList.remove("show");
+      statusEl.textContent = "已得一签，可再问";
+      setBusy(false);
+    }
+
+    btnBajing.addEventListener("click", () => shortShuffle("八经"));
+    btnLiuyao.addEventListener("click", () => shortShuffle("六爻"));
+    btnDraw.addEventListener("click", drawFortune);
+
+    // 初始洗牌一次，让首次抽取也具有随机牌序。
+    deck = fisherYatesShuffle([...FORTUNES]);
+  </script>
+</body>
+</html>
